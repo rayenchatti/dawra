@@ -1,0 +1,192 @@
+:root {
+  --ground: #eadcc7;
+  --paper: #f7f1e6;
+  --ink: #2b1710;
+  --soft: #66564a;
+  --accent: #a52a17;
+  /* Text on the colour of the moment, and the colour of text on a filled button. Set by ui/paint.ts */
+  --on: #fff1de;
+  --under: #8e1f12;
+  --big: Impact, Haettenschweiler, 'HelveticaNeue-CondensedBlack', 'Avenir Next Condensed', 'Arial Narrow', sans-serif;
+  font: 16px/1.45 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--ground);
+}
+* { box-sizing: border-box; }
+/* Only on html: on body too, the held stage would let go and slide away. */
+html.locked { overflow: hidden; overscroll-behavior: none; }
+body { margin: 0; -webkit-text-size-adjust: 100%; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; list-style: none; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; border: 0; border-radius: 12px; min-height: 48px; padding: 0 18px; cursor: pointer; touch-action: manipulation; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+button:disabled { opacity: 0.45; cursor: default; }
+button:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.quiet { background: rgb(255 255 255 / 0.62); }
+.main { background: var(--accent); color: #fff; font-weight: 600; }
+.full { background: var(--on); color: var(--under); font-weight: 600; }
+.line { background: none; color: var(--on); border: 2px solid; font-weight: 600; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+header { position: fixed; z-index: 6; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(12px, env(safe-area-inset-top)) 16px 10px; color: var(--on); }
+.past header, .plain header { background: var(--paper); --on: var(--ink); --under: var(--paper); }
+h1 { font: 400 26px/1 var(--big); text-transform: uppercase; }
+.tools { display: flex; gap: 8px; }
+.tools button { min-height: 44px; padding: 0 13px; font-size: 15px; }
+.basket { font-variant-numeric: tabular-nums; }
+
+/* 7 screens of scroll (Rayen asked for slower, 2026-12-17), with the 3D held in place. lvh: the browser bar may hide without any jump. */
+.track { position: relative; height: calc(100lvh + 700svh); }
+.stage { position: sticky; top: 0; height: 100lvh; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.stage canvas { touch-action: pan-y; }
+.stage.building, .stage.building canvas { touch-action: none; }
+#cloth, #world-a, #world-b, .over { position: absolute; inset: 0; overflow: hidden; }
+#cloth { bottom: -9%; clip-path: polygon(0 0, 100% 0, 100% 91.8%, 0 100%); will-change: transform; }
+.word { position: absolute; top: max(56px, 12.5svh); left: 0; width: 100%; text-align: center; line-height: 0.9; will-change: transform; }
+.word span { display: inline-block; font-family: var(--big); text-transform: uppercase; white-space: nowrap; transform-origin: 50% 0; }
+.own { position: absolute; inset: max(64px, 10svh) 0 auto; color: #fff1de; }
+.own .word { position: static; }
+.stage > div:has(canvas) { position: absolute !important; inset: 0; }
+.over { pointer-events: none; }
+.loading { position: absolute; top: 55svh; width: 100%; text-align: center; color: var(--on); }
+.beat { position: absolute; left: 16px; font: 400 clamp(48px, 15vw, 96px)/0.95 var(--big); text-transform: uppercase; opacity: 0; visibility: hidden; }
+.beat.high { top: 84px; }
+.beat.low { top: calc(100svh - 34px); translate: 0 -100%; }
+.beat.yours { left: 0; width: 100%; text-align: center; translate: 0 -50%; }
+.name { position: absolute; translate: -50% -50%; font: 400 clamp(26px, 7.4vw, 40px)/1 var(--big); text-transform: uppercase; white-space: nowrap; opacity: 0; visibility: hidden; }
+#tags { opacity: 0; }
+/* After Modifier the bowls need a moment to arrive: their names wait for them. */
+.building #tags { transition: opacity 0.25s 0.4s; }
+/* The same when the next bread slides in: names and buttons wait until the camera has backed off, or they lie over the bowls. */
+@starting-style { .building #tags { opacity: 0 !important; } }
+.stage .bottom:not(.wait) { animation: come 0.25s 0.4s backwards; }
+.tag { position: absolute; transform: translate(-50%, -50%); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.tag b { color: var(--accent); }
+
+.dock, .bottom { position: absolute; z-index: 2; left: 0; right: 0; top: 100svh; translate: 0 -100%; }
+.dock { padding: 0 16px max(18px, env(safe-area-inset-bottom)); color: var(--on); display: grid; gap: 10px; opacity: 0; visibility: hidden; transition: opacity 0.18s, visibility 0s 0.18s; }
+.dock[data-on='true'] { opacity: 1; visibility: visible; transition: opacity 0.25s; }
+.about p { font-weight: 600; min-height: 2.9em; display: grid; align-content: end; }
+.dots { display: flex; margin-left: -7px; }
+.dots button { width: 44px; min-height: 44px; padding: 0; background: none; display: grid; place-items: center; }
+.dots button::before { content: ''; width: 10px; height: 10px; border-radius: 5px; background: currentColor; opacity: 0.45; transition: width 0.2s, opacity 0.2s; }
+.dots button[aria-current='true']::before { width: 30px; opacity: 1; }
+/* Until the first swipe: a small word that points the way, moving like the hint of the mlewi. */
+.swipe-hint { align-self: center; margin-left: 6px; font-weight: 700; font-size: 15px; letter-spacing: 0.02em; transition: opacity 0.3s; }
+.swipe-hint i { display: inline-block; font-style: normal; animation: point 1.6s ease-in-out infinite; }
+@keyframes point { 0%, 55%, 100% { translate: 0; } 25% { translate: 6px; } }
+.swiped .swipe-hint { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .swipe-hint i { animation: none; } }
+.row { display: flex; gap: 8px; }
+.row > button { flex: 1; padding: 0 10px; }
+
+/* Only the buttons catch fingers: the bowls behind the empty space stay touchable. */
+.stage .bottom { pointer-events: none; }
+.stage .bottom button { pointer-events: auto; }
+.say { min-height: 24px; text-align: center; color: var(--soft); padding: 0 16px; }
+.say.strong { color: var(--ink); font-weight: 600; }
+footer { display: flex; align-items: center; gap: 10px; padding: 10px 16px max(16px, env(safe-area-inset-bottom)); width: 100%; max-width: 560px; margin: 0 auto; }
+.sum { flex: 1; display: flex; flex-direction: column; line-height: 1.2; }
+.sum strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+.sum span { font-size: 14px; color: var(--soft); }
+.recipes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px 16px 0; }
+.recipes button { min-height: 44px; padding: 0 14px; font-size: 15px; }
+.recipes.four { flex-wrap: nowrap; justify-content: safe center; gap: 6px; padding-inline: 10px; overflow-x: auto; scrollbar-width: none; }
+.recipes.four button { flex: none; padding: 0 10px; font-size: 14px; }
+@media (max-width: 374px) { .recipes.four { gap: 4px; padding-inline: 6px; } .recipes.four button { padding: 0 7px; } }
+.which { text-align: center; font-weight: 700; font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
+.count-pick { flex: 1; display: flex; align-items: center; gap: 6px; }
+.count-pick button { width: 44px; min-height: 44px; padding: 0; font-size: 22px; }
+.count-pick strong { min-width: 4.6em; text-align: center; font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; }
+.count-pick small { font-size: 14px; font-weight: 600; color: var(--soft); }
+.result .change { align-items: center; flex-wrap: wrap; gap: 6px; }
+.result .change span { flex-basis: 100%; font-weight: 600; }
+.result .change button { flex: 0 0 44px; min-height: 44px; padding: 0; }
+.many li { text-align: left; }
+.parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 8px; }
+.parts button { display: grid; grid-template-columns: 1fr auto 40px; align-items: center; text-align: left; gap: 12px; background: #fff; min-height: 50px; }
+.parts .count { font-weight: 700; color: var(--accent); text-align: right; }
+.parts.behind { position: absolute; z-index: 3; top: 76px; left: 16px; right: 16px; opacity: 0; pointer-events: none; }
+.parts.behind:has(:focus-visible) { opacity: 1; }
+.wait { padding: 0 16px max(34px, env(safe-area-inset-bottom)); display: grid; gap: 8px; pointer-events: none; color: var(--on); }
+.wait strong { font: 400 clamp(48px, 15vw, 96px)/0.95 var(--big); text-transform: uppercase; }
+.wait small { font-size: 16px; }
+.result { display: grid; gap: 8px; max-width: 480px; margin: 0 auto; padding: 8px 16px max(20px, env(safe-area-inset-bottom)); text-align: center; }
+.stage .result { color: var(--on); text-align: left; animation: come 0.3s 0.75s backwards; }
+@keyframes come { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .stage .result, .stage .bottom:not(.wait) { animation: none; } .building #tags { transition: none; } }
+.result p { font-weight: 600; }
+.result h2 { font: 400 44px/1 var(--big); text-transform: uppercase; }
+.result h2:focus { outline: none; }
+
+/* Plain pages: the real look comes after the movement is approved. */
+.page { position: relative; padding: 92px 16px 48px; background: var(--paper); --on: var(--ink); --under: var(--paper); }
+.page > * { max-width: 760px; margin-inline: auto; }
+.page h2, .sheet h2 { font: 400 52px/1 var(--big); text-transform: uppercase; margin-bottom: 14px; }
+.page h3 { font: 400 30px/1 var(--big); text-transform: uppercase; margin-block: 32px 6px; }
+li { display: flex; align-items: center; gap: 8px; padding: 12px 0; border-bottom: 1px solid rgb(43 23 16 / 0.16); }
+li div { flex: 1; display: grid; }
+li span { color: var(--soft); font-size: 15px; line-height: 1.35; }
+li button { padding: 0 12px; }
+.page .full { background: var(--accent); color: #fff; min-width: 76px; }
+.page.dark { background: #1d1512; color: #fff1de; display: grid; gap: 4px; padding-block: 64px; }
+.page.dark > * { width: 100%; }
+.page.dark small { margin-top: 18px; opacity: 0.75; }
+.plain .bottom { position: static; translate: none; max-width: 760px; margin-top: 14px; }
+.plain footer { padding-inline: 0; max-width: none; }
+
+.sheet { position: fixed; z-index: 9; inset: 0; background: rgb(20 12 8 / 0.5); display: grid; align-items: end; justify-items: center; --on: var(--ink); --under: var(--paper); }
+.sheet > div { width: 100%; max-width: 520px; max-height: 86svh; overflow: auto; background: var(--paper); border-radius: 18px 18px 0 0; padding: 22px 16px max(18px, env(safe-area-inset-bottom)); display: grid; gap: 10px; }
+.sheet .total { display: flex; justify-content: space-between; font-size: 20px; }
+.sheet form { width: 100%; max-width: 520px; background: var(--paper); border-radius: 18px 18px 0 0; padding: 22px 16px max(18px, env(safe-area-inset-bottom)); display: grid; gap: 12px; }
+.sheet label { display: grid; gap: 6px; font-weight: 600; }
+.sheet input, .sheet select { min-height: 48px; padding: 0 12px; font: inherit; font-weight: 400; border: 1.5px solid rgb(43 23 16 / 0.3); border-radius: 10px; background: #fff; color: var(--ink); }
+.sheet input[aria-invalid='true'] { border-color: var(--accent); }
+.sheet .missing { color: var(--accent); font-weight: 600; }
+.sheet li span { line-height: 1.35; }
+/* The kitchen ticket: thermal paper fed out of a slot, a torn edge at the bottom. */
+.sheet .printed { background: none; justify-items: center; padding-top: 0; }
+.printed .slot { width: min(340px, 92%); height: 14px; border-radius: 8px; background: #1d1512; box-shadow: 0 3px 0 #3a2a22 inset; position: relative; z-index: 1; }
+.printed .feed { width: min(310px, 86%); margin-top: -7px; overflow: hidden; max-height: 64svh; overflow-y: auto; }
+.ticket { margin: 0; padding: 18px 14px 26px; background: #fbf9f4; color: #24201c; font: 13px/1.45 'Courier New', Consolas, ui-monospace, monospace; white-space: pre-wrap; box-shadow: 0 10px 24px rgb(0 0 0 / 0.28);
+  -webkit-mask: conic-gradient(from 135deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 7px repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat;
+  mask: conic-gradient(from 135deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 7px repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat;
+  animation: feed 1.6s steps(14) both; }
+.ticket .big { font-size: 22px; letter-spacing: 0.08em; }
+.ticket i { font-style: normal; color: #5b544d; }
+.ticket small { font-size: 12px; }
+.ticket .bars { display: block; height: 34px; margin: 4px 0 2px; background: repeating-linear-gradient(90deg, #24201c 0 2px, #0000 2px 4px, #24201c 4px 5px, #0000 5px 8px, #24201c 8px 11px, #0000 11px 13px); }
+@keyframes feed { from { translate: 0 -100%; } }
+.printed > .main { margin-top: 14px; min-width: 200px; }
+@media (prefers-reduced-motion: reduce) { .ticket { animation: none; } }
+
+@media (min-width: 900px) {
+  header { padding-inline: 32px; }
+  .beat { left: 40px; }
+  .wait { padding-left: 40px; }
+  .dock { padding: 0 32px 28px; grid-template-columns: 1fr minmax(380px, 440px); align-items: end; }
+  .dock .row { grid-column: 2; }
+  .dock .row:only-child { grid-column: 1 / -1; width: 440px; justify-self: center; }
+}
+@media (max-width: 1099px) and (max-height: 700px) { .tag { font-size: 11px; letter-spacing: -0.01em; } }
+@media (max-height: 480px) {
+  header { padding-block: 5px; }
+  .beat { font-size: 52px; }
+  .beat.high { top: 60px; }
+  .name { font-size: 22px; }
+  .tag { font-size: 11px; }
+  .dock { padding-bottom: 8px; grid-template-columns: 1fr minmax(300px, 340px); align-items: end; }
+  .dock .row { grid-column: 2; }
+  .dock .row:only-child { grid-column: 1 / -1; width: 320px; justify-self: center; }
+  .about p { min-height: 0; font-size: 14px; max-width: 36vw; }
+  .stage .bottom:has(.recipes) { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+  .bottom .say, .bottom .which { grid-column: 1 / -1; }
+  .recipes { padding: 0 0 4px 16px; justify-content: start; flex-wrap: nowrap; }
+  .recipes button { padding: 0 10px; font-size: 14px; }
+  .recipes.four { justify-content: start; padding-inline: 16px 0; }
+  footer { padding-block: 4px 8px; }
+  .result { gap: 2px; padding-block: 0 8px; }
+  .result h2 { font-size: 28px; }
+}
+
+/* The line-up of the first moment: the dish's text waits until one mlewi is in front. */
+.intro .dock[data-on="true"] { opacity: 0; pointer-events: none; }

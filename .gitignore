@@ -1,0 +1,18 @@
+node_modules
+dist
+report
+.env
+.dream-loop
+private
+__pycache__/
+model-src/build/
+site/
+*.zip
+s2_*.png
+# the music licence does not allow sharing the track on its own
+video/music/*.mp3
+# these contain other people's photos, used only as a reference
+style/compare.jpg
+style/food-3d-vs-photos.jpg
+style/mlewi-live-vs-photo.jpg
+style/photo-picks.jpg

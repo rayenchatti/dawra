@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#2a1710">
+<title>Test des ingrédients 3D</title><link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2a1710 radial-gradient(90% 60% at 50% 42%, #7b4a2e, #3a2016 70%, #2a1710); font: 15px/1.4 system-ui, sans-serif; color: #fff3e2 }
+  canvas { position: fixed; inset: 0; display: block; touch-action: none; cursor: grab }
+  canvas:active { cursor: grabbing }
+  p { position: fixed; margin: 0; top: max(14px, env(safe-area-inset-top)); left: 16px; right: 16px; display: flex; justify-content: space-between; gap: 12px; pointer-events: none }
+  #speed { font-variant-numeric: tabular-nums; white-space: nowrap }
+  nav { position: fixed; inset: auto 0 max(14px, env(safe-area-inset-bottom)); display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px; scrollbar-width: none }
+  button { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: #1c0f0a; color: #fff3e2; font: inherit; cursor: pointer }
+  button[aria-pressed=true] { background: #fff3e2; color: #2a1710 }
+  button:focus-visible { outline: 3px solid #ffb25a; outline-offset: 2px }
+  @media (min-width: 700px) { nav { justify-content: center } }
+</style>
+</head>
+<body>
+<p><span id="note">Chargement</span><span id="speed"></span></p>
+<nav aria-label="Ingrédients">
+  <button data-v="tout" aria-pressed="true">Tout</button><button data-v="mlewi">Mlewi</button><button data-v="coupe">La coupe</button><button data-v="salami">Salami</button><button data-v="thon">Thon</button><button data-v="fromage">Fromage</button><button data-v="mechouia">Mechouia</button><button data-v="olive">Olive</button><button data-v="frites">Frites</button><button data-v="harissa">Harissa</button><button data-v="omelette">Omelette</button><button data-v="escalope">Escalope</button><button data-v="oignon">Oignon</button>
+</nav>
+<script type="module" src="/src/test/food.ts"></script>
+</body>
+</html>

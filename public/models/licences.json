@@ -1,0 +1,61 @@
+{
+  "cheese.glb": {
+    "source": "own work, made in Blender from code (projects/mleoui/model-src)",
+    "licence": "own work"
+  },
+  "escalope.glb": {
+    "source": "own work, made in Blender from code (projects/mleoui/model-src)",
+    "licence": "own work"
+  },
+  "fries.glb": {
+    "source": "own work, made in Blender from code (projects/mleoui/model-src)",
+    "licence": "own work"
+  },
+  "harissa.glb": {
+    "source": "own work, made in Blender from code (projects/mleoui/model-src)",
+    "licence": "own work"
+  },
+  "mechouia.glb": {
+    "source": "own work, made in Blender from code (projects/mleoui/model-src)",
+    "licence": "own work"
+  },
+  "mlewi.glb": {
+    "source": "own work, made in Blender from code (projects/mleoui/model-src)",
+    "licence": "own work"
+  },
+  "omelette.glb": {
+    "source": "own work, made in Blender from code (projects/mleoui/model-src)",
+    "licence": "own work"
+  },
+  "onion.glb": {
+    "source": "own work, made in Blender from code (projects/mleoui/model-src)",
+    "licence": "own work"
+  },
+  "salami.glb": {
+    "source": "own work, made in Blender from code (projects/mleoui/model-src)",
+    "licence": "own work"
+  },
+  "tuna.glb": {
+    "source": "own work, made in Blender from code (projects/mleoui/model-src)",
+    "licence": "own work"
+  },
+  "dough.webp": {
+    "source": "own work, made in Blender from code (projects/mleoui/model-src/surfaces.py)",
+    "licence": "own work",
+    "kb": 27
+  },
+  "marble.webp": {
+    "source": "own work, made in Blender from code (projects/mleoui/model-src/surfaces.py)",
+    "licence": "own work",
+    "kb": 57
+  },
+  "steel.webp": {
+    "source": "own work, made in Blender from code (projects/mleoui/model-src/surfaces.py)",
+    "licence": "own work",
+    "kb": 72
+  },
+  "chawarma.glb": {
+    "source": "own work, made in Blender from code (projects/mleoui/model-src)",
+    "licence": "own work"
+  }
+}

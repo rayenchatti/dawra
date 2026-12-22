@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mleoui model</title><link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #cfc6b8; font: 15px/1.4 system-ui, sans-serif; color: #2b2118; overflow: hidden }
+  canvas { display: block; touch-action: none; cursor: grab }
+  nav { position: fixed; inset: auto 0 max(16px, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 8px }
+  button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2b2118; color: #fff7ea; font: inherit; cursor: pointer }
+  p { position: fixed; top: 12px; left: 16px; margin: 0 }
+</style>
+</head>
+<body>
+<p id="note">Loading</p>
+<nav><button data-v="side">Whole</button><button data-v="end">Cut end</button><button data-v="top">Bread</button></nav>
+<script type="module" src="/viewer.ts"></script>
+</body>
+</html>
